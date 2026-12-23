@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<!--
+  THE DAILY SPARK
+  ===============
+  This file is the page's skeleton. You rarely need to edit it.
+
+    - Quotes, greetings, holidays, surprises, colors ... js/content.js
+    - Layout, fonts, card styles ...................... styles.css
+    - The date rules (which theme shows when) ......... js/dates.js
+    - Buttons and page behavior ....................... js/app.js
+
+  data-mode on the <html> tag is "dark" or "light". Dark is the default.
+-->
+<html lang="en" data-mode="dark" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>The Daily Spark</title>
+  <meta name="description" content="A little inspiration. A little laughter. A brighter workday.">
+  <meta name="author" content="Andy Jafuta">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0e1016">
+
+  <!-- Shown when the link is pasted into a chat app -->
+  <meta property="og:title" content="The Daily Spark">
+  <meta property="og:description" content="A little inspiration. A little laughter. A brighter workday.">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Apply the saved light/dark and motion choices before the page paints,
+       so the page never flashes the wrong colors. -->
+  <script>
+    try {
+      var savedMode = localStorage.getItem("dailySpark.mode");
+      if (savedMode === "light" || savedMode === "dark") {
+        document.documentElement.setAttribute("data-mode", savedMode);
+      }
+      if (localStorage.getItem("dailySpark.motion") === "off") {
+        document.documentElement.setAttribute("data-motion", "off");
+      }
+    } catch (error) {
+      /* Storage can be blocked in private windows. The defaults still work. */
+    }
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="spark-gradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color: var(--accent)"></stop>
+            <stop offset="1" style="stop-color: var(--accent-2)"></stop>
+          </linearGradient>
+        </defs>
+        <path fill="url(#spark-gradient)" d="M12 1.5c.7 6 4.5 9.8 10.5 10.5-6 .7-9.8 4.5-10.5 10.5C11.3 16.5 7.5 12.7 1.5 12 7.5 11.3 11.3 7.5 12 1.5z"></path>
+      </svg>
+      <div class="brand-text">
+        <p class="brand-name">The Daily Spark</p>
+        <p class="brand-tagline">A little inspiration. A little laughter. A brighter workday.</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <!-- Pause / play the gentle background motion -->
+      <button type="button" class="btn btn-quiet" id="motion-toggle" aria-label="Pause motion">
+        <svg class="icon icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"></rect>
+          <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"></rect>
+        </svg>
+        <svg class="icon icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" fill="currentColor"></path>
+        </svg>
+        <span class="btn-label" id="motion-label">Pause motion</span>
+      </button>
+
+      <!-- Switch between dark and light mode -->
+      <button type="button" class="btn btn-quiet" id="mode-toggle" aria-label="Switch to light mode">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"></circle>
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path>
+          </g>
+        </svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a.7.7 0 0 0-.9-.8 9.8 9.8 0 1 0 12.4 12.4.7.7 0 0 0-.8-.9z" fill="currentColor"></path>
+        </svg>
+        <span class="btn-label" id="mode-label">Light mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Only appears when you preview another date with ?date=YYYY-MM-DD -->
+  <div class="preview-banner" id="preview-banner" hidden>
+    <p>
+      <strong>Preview:</strong> showing the site as it will look on
+      <span id="preview-date"></span>.
+      <a id="preview-reset" href="index.html">Back to today</a>
+    </p>
+  </div>
+
+  <main id="main">
+
+    <!-- ================= 1. WELCOME ================= -->
+    <section class="card hero" aria-labelledby="welcome-title">
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb"><span class="orb-emoji" id="theme-emoji">✨</span></div>
+        <div class="confetti" id="confetti"></div>
+      </div>
+
+      <div class="hero-text">
+        <p class="eyebrow" id="time-greeting">Hello there</p>
+        <h1 id="welcome-title">Welcome to The Daily Spark!</h1>
+        <p class="today"><time id="today-date"></time></p>
+        <p class="greeting" id="greeting">A little inspiration. A little laughter. A brighter workday.</p>
+
+        <div class="hero-extras">
+          <!-- Theme name, plus a countdown when a holiday is close -->
+          <p class="theme-banner" id="theme-banner">
+            <span class="theme-banner-emoji" id="banner-emoji" aria-hidden="true">✨</span>
+            <span class="theme-banner-count" id="banner-count" hidden></span>
+            <span class="theme-banner-text" id="banner-text">Today&rsquo;s theme</span>
+          </p>
+
+          <!-- Easter egg: only shown on December 23 -->
+          <button type="button" class="pole-button" id="festivus-button" hidden>
+            <span class="pole-icon" aria-hidden="true"></span>
+            <span id="festivus-teaser">What&rsquo;s with the pole?</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+
+      <!-- ================= 2. DAILY SPARK ================= -->
+      <section class="card spark-card" aria-labelledby="spark-title">
+        <div class="card-head">
+          <h2 id="spark-title">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M12 1.5c.7 6 4.5 9.8 10.5 10.5-6 .7-9.8 4.5-10.5 10.5C11.3 16.5 7.5 12.7 1.5 12 7.5 11.3 11.3 7.5 12 1.5z"></path>
+            </svg>
+            Daily Spark
+          </h2>
+          <p class="card-note">Today&rsquo;s quote. It stays put until tomorrow.</p>
+        </div>
+
+        <figure class="quote">
+          <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+          <blockquote id="daily-quote">Loading today&rsquo;s spark&hellip;</blockquote>
+        </figure>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="another-spark">
+            <svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M12 3c.5 4.7 3.8 8 8.5 8.5-4.7.5-8 3.8-8.5 8.5-.5-4.7-3.8-8-8.5-8.5C8.2 11 11.5 7.7 12 3z"></path>
+            </svg>
+            Another Spark
+          </button>
+          <button type="button" class="btn" id="copy-quote">
+            <svg class="icon icon-copy" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <rect x="8.5" y="8.5" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5.5 15.5h-.5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h8A1.5 1.5 0 0 1 14.5 5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <svg class="icon icon-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+              <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="btn-text">Copy quote</span>
+          </button>
+        </div>
+
+        <!-- "Another Spark" quotes appear here. The daily quote above never changes. -->
+        <div class="bonus-area" id="bonus-area" aria-live="polite"></div>
+      </section>
+
+      <div class="stack">
+
+        <!-- ================= 4. SEASONAL SURPRISE ================= -->
+        <section class="card surprise-card" aria-labelledby="surprise-title">
+          <div class="card-head">
+            <h2 id="surprise-title">
+              <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M4 11h16v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V11zM3 7.5h18V11H3zM12 7.5V21M12 7.5c-1.5-3.5-5.5-4.5-6-2s3 2.5 6 2zm0 0c1.5-3.5 5.5-4.5 6-2s-3 2.5-6 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path>
+              </svg>
+              Seasonal Surprise
+            </h2>
+            <p class="card-note">A joke, a fun fact, or a little encouragement.</p>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="surprise-button">Surprise Me</button>
+
+          <div class="surprise-output" id="surprise-output" aria-live="polite">
+            <p class="surprise-placeholder">Go on. Press the button.</p>
+          </div>
+        </section>
+
+        <!-- ================= UPCOMING HOLIDAYS ================= -->
+        <section class="card horizon-card" aria-labelledby="horizon-title">
+          <div class="card-head">
+            <h2 id="horizon-title">
+              <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
+                <path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+              </svg>
+              On the Horizon
+            </h2>
+            <p class="card-note">The next few dates on the calendar.</p>
+          </div>
+          <ol class="horizon-list" id="horizon-list"></ol>
+        </section>
+
+      </div>
+    </div>
+
+    <noscript>
+      <p class="card noscript">
+        The Daily Spark uses JavaScript to pick today&rsquo;s quote and theme.
+        Please turn JavaScript on in your browser to see the full page.
+      </p>
+    </noscript>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <p>Made with a little spark by Andy Jafuta.</p>
+    <p class="footer-note">
+      No tracking, no cookies, no sign-in. Your light or dark choice is saved only in this browser.
+    </p>
+  </footer>
+
+  <!-- ================= 5. FESTIVUS EASTER EGG (December 23) ================= -->
+  <dialog class="festivus" id="festivus-dialog" aria-labelledby="festivus-title">
+    <div class="festivus-layout">
+      <div class="festivus-pole" aria-hidden="true"></div>
+      <div class="festivus-body">
+        <h2 id="festivus-title">Happy Festivus!</h2>
+        <p class="festivus-subtitle" id="festivus-subtitle"></p>
+        <p id="festivus-pole-text"></p>
+
+        <div class="actions">
+          <button type="button" class="btn" data-festivus="grievances">Air a grievance</button>
+          <button type="button" class="btn" data-festivus="feats">Feat of strength</button>
+          <button type="button" class="btn" data-festivus="miracles">Spot a miracle</button>
+        </div>
+
+        <p class="festivus-output" id="festivus-output" aria-live="polite"></p>
+
+        <form method="dialog">
+          <button type="submit" class="btn btn-primary" id="festivus-close">Back to work</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Screen readers hear short updates here, such as "Quote copied." -->
+  <div class="visually-hidden" id="status" role="status" aria-live="polite"></div>
+
+  <!-- Order matters: words first, then date rules, then the page behavior. -->
+  <script src="js/content.js"></script>
+  <script src="js/dates.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
